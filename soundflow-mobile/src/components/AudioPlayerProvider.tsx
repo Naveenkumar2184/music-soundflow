@@ -1,6 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
-import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import {
+  AudioPlayer,
+  AudioStatus,
+  createAudioPlayer,
+  setAudioModeAsync,
+  setIsAudioActiveAsync,
+} from 'expo-audio';
 import { usePlayerStore } from '@/store/usePlayerStore';
 import { useAuthStore } from '@/store/useAuthStore';
 import { recordSongPlay, resolveDirectStreamUrl } from '@/services/api';
@@ -22,8 +28,7 @@ export function useAudioControls(): AudioControls {
 }
 
 export function AudioPlayerProvider({ children }: { children: React.ReactNode }) {
-  const player = useAudioPlayer(null, 250);
-  const status = useAudioPlayerStatus(player);
+  const playerRef = useRef<AudioPlayer | null>(null);
 
   const currentTrack = usePlayerStore((s) => s.currentTrack);
   const playTrigger = usePlayerStore((s) => s.playTrigger);
@@ -37,9 +42,12 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const loadedTriggerRef = useRef<number>(0);
   const handledFinishRef = useRef(false);
   const pendingPlayRef = useRef(false);
+  const repeatModeRef = useRef(repeatMode);
+  repeatModeRef.current = repeatMode;
 
   // Configure native background audio & interruption handling
   useEffect(() => {
+    setIsAudioActiveAsync(true).catch(() => {});
     setAudioModeAsync({
       playsInSilentMode: true,
       shouldPlayInBackground: true,
@@ -49,7 +57,78 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     }).catch(() => {
       // Non-fatal on web/unsupported environments
     });
+
+    return () => {
+      try {
+        playerRef.current?.remove();
+      } catch {
+        // ignore cleanup error
+      }
+      playerRef.current = null;
+    };
   }, []);
+
+  const attachAndPlay = useCallback(
+    (streamUrl: string) => {
+      try {
+        playerRef.current?.remove();
+      } catch {
+        // ignore
+      }
+
+      const nextPlayer = createAudioPlayer({ uri: streamUrl }, 250);
+      playerRef.current = nextPlayer;
+      pendingPlayRef.current = true;
+      handledFinishRef.current = false;
+
+      try {
+        nextPlayer.loop = repeatModeRef.current === 'one';
+      } catch {
+        // ignore
+      }
+
+      nextPlayer.addListener('playbackStatusUpdate', (status: AudioStatus) => {
+        const isWeb = Platform.OS === 'web';
+        const rawCurrent = Number.isFinite(status.currentTime) ? status.currentTime : 0;
+        const rawDuration = Number.isFinite(status.duration) ? status.duration : 0;
+        const posMs = Math.max(0, Math.round(isWeb ? rawCurrent : rawCurrent * 1000));
+        const durMs = Math.max(0, Math.round(isWeb ? rawDuration : rawDuration * 1000));
+
+        setPlaybackProgress(posMs, durMs, status.isBuffering);
+        setIsPlaying(status.playing);
+
+        if (status.isLoaded && pendingPlayRef.current && !status.playing) {
+          pendingPlayRef.current = false;
+          try {
+            nextPlayer.play();
+          } catch {
+            // ignore
+          }
+        } else if (status.playing) {
+          pendingPlayRef.current = false;
+        }
+
+        if (status.didJustFinish && !handledFinishRef.current) {
+          handledFinishRef.current = true;
+          if (repeatModeRef.current === 'one') {
+            nextPlayer.seekTo(0).then(() => nextPlayer.play()).catch(() => {});
+            handledFinishRef.current = false;
+          } else {
+            nextTrack();
+          }
+        } else if (!status.didJustFinish) {
+          handledFinishRef.current = false;
+        }
+      });
+
+      try {
+        nextPlayer.play();
+      } catch {
+        // will retry on isLoaded listener
+      }
+    },
+    [nextTrack, setIsPlaying, setPlaybackProgress]
+  );
 
   // Load new track or restart when playTrigger increments
   useEffect(() => {
@@ -57,32 +136,27 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       loadedTrackIdRef.current = null;
       return;
     }
-    if (loadedTrackIdRef.current === currentTrack.id) {
+    if (loadedTrackIdRef.current === currentTrack.id && playerRef.current) {
       if (loadedTriggerRef.current !== playTrigger) {
         loadedTriggerRef.current = playTrigger;
         handledFinishRef.current = false;
-        player.seekTo(0).then(() => player.play()).catch(() => {});
+        playerRef.current
+          .seekTo(0)
+          .then(() => playerRef.current?.play())
+          .catch(() => {});
       }
       return;
     }
 
     loadedTrackIdRef.current = currentTrack.id;
     loadedTriggerRef.current = playTrigger;
-    handledFinishRef.current = false;
-    pendingPlayRef.current = true;
     setError(null);
 
     let cancelled = false;
     resolveDirectStreamUrl(currentTrack.id)
       .then((streamUrl) => {
         if (cancelled) return;
-        player.replace({ uri: streamUrl });
-        try {
-          player.loop = repeatMode === 'one';
-        } catch {
-          // ignore on platforms where loop setter requires loaded state
-        }
-        player.play();
+        attachAndPlay(streamUrl);
         if (useAuthStore.getState().accessToken) {
           recordSongPlay(currentTrack.id).catch(() => {});
         }
@@ -97,101 +171,57 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     return () => {
       cancelled = true;
     };
-  }, [currentTrack, playTrigger, player, repeatMode, setError, setIsPlaying]);
+  }, [currentTrack, playTrigger, attachAndPlay, setError, setIsPlaying]);
 
   // Keep loop flag synced with repeatMode
   useEffect(() => {
     try {
-      player.loop = repeatMode === 'one';
+      if (playerRef.current) {
+        playerRef.current.loop = repeatMode === 'one';
+      }
     } catch {
       // ignore if player not ready
     }
-  }, [player, repeatMode]);
-
-  // Sync status updates into Zustand
-  // Note: expo-audio@0.3.5 web returns currentTime/duration in milliseconds, whereas native returns seconds.
-  useEffect(() => {
-    const isWeb = Platform.OS === 'web';
-    const rawCurrent = Number.isFinite(status.currentTime) ? status.currentTime : 0;
-    const rawDuration = Number.isFinite(status.duration) ? status.duration : 0;
-    const posMs = Math.max(0, Math.round(isWeb ? rawCurrent : rawCurrent * 1000));
-    const durMs = Math.max(0, Math.round(isWeb ? rawDuration : rawDuration * 1000));
-    setPlaybackProgress(posMs, durMs, status.isBuffering);
-    setIsPlaying(status.playing);
-
-    if (status.isLoaded && pendingPlayRef.current && !status.playing) {
-      pendingPlayRef.current = false;
-      try {
-        player.play();
-      } catch {
-        // ignore
-      }
-    } else if (status.playing) {
-      pendingPlayRef.current = false;
-    }
-
-    if (status.didJustFinish && !handledFinishRef.current) {
-      handledFinishRef.current = true;
-      if (repeatMode === 'one') {
-        player.seekTo(0).then(() => player.play()).catch(() => {});
-        handledFinishRef.current = false;
-      } else {
-        nextTrack();
-      }
-    } else if (!status.didJustFinish) {
-      handledFinishRef.current = false;
-    }
-  }, [
-    status.currentTime,
-    status.duration,
-    status.isBuffering,
-    status.isLoaded,
-    status.playing,
-    status.didJustFinish,
-    repeatMode,
-    player,
-    nextTrack,
-    setIsPlaying,
-    setPlaybackProgress,
-  ]);
+  }, [repeatMode]);
 
   const togglePlayPause = useCallback(() => {
-    if (!currentTrack) return;
+    const player = playerRef.current;
+    if (!currentTrack || !player) return;
     if (player.playing) {
+      pendingPlayRef.current = false;
       player.pause();
       setIsPlaying(false);
     } else {
+      pendingPlayRef.current = true;
       player.play();
       setIsPlaying(true);
     }
-  }, [currentTrack, player, setIsPlaying]);
+  }, [currentTrack, setIsPlaying]);
 
   const seekToSeconds = useCallback(
     (seconds: number) => {
-      if (!currentTrack) return;
+      const player = playerRef.current;
+      if (!currentTrack || !player) return;
       const clamped = Math.max(0, seconds);
       const arg = Platform.OS === 'web' ? clamped * 1000 : clamped;
       player.seekTo(arg).catch(() => {});
     },
-    [currentTrack, player]
+    [currentTrack]
   );
 
   const retryPlayback = useCallback(() => {
     if (!currentTrack) return;
     setError(null);
     loadedTrackIdRef.current = null;
-    pendingPlayRef.current = true;
     resolveDirectStreamUrl(currentTrack.id)
       .then((streamUrl) => {
-        player.replace({ uri: streamUrl });
-        player.play();
+        attachAndPlay(streamUrl);
         loadedTrackIdRef.current = currentTrack.id;
       })
       .catch((err: unknown) => {
-        pendingPlayRef.current = false;
         setError(err instanceof Error ? err.message : 'Retry failed');
       });
-  }, [currentTrack, player, setError]);
+  }, [currentTrack, attachAndPlay, setError]);
 
   return (
     <AudioControlsContext.Provider value={{ togglePlayPause, seekToSeconds, retryPlayback }}>
