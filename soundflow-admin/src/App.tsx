@@ -721,6 +721,18 @@ export default function App() {
         </section>
       </main>
 
+      <footer
+        style={{
+          padding: '16px 28px',
+          borderTop: '1px solid var(--border-subtle)',
+          textAlign: 'center',
+          fontSize: 12,
+          color: 'var(--text-secondary)',
+        }}
+      >
+        SoundFlow Studio • Developed by Naveenkumar
+      </footer>
+
       {/* Edit Metadata Modal */}
       {editingSong && (
         <div

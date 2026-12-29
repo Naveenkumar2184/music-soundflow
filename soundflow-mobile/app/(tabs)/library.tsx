@@ -69,6 +69,8 @@ export default function LibraryScreen() {
               ))}
             </View>
           )}
+
+          <Text style={styles.credit}>SoundFlow • Developed by Naveenkumar</Text>
         </ScrollView>
       </SafeAreaView>
     </ScreenShell>
@@ -101,4 +103,11 @@ const styles = StyleSheet.create({
   cardSub: { fontSize: 12, color: Colors.textSecondary, marginTop: 2 },
   section: { gap: 10 },
   sectionTitle: { fontSize: 17, fontWeight: '700', color: Colors.textPrimary },
+  credit: {
+    marginTop: 24,
+    textAlign: 'center',
+    fontSize: 12,
+    color: Colors.textSecondary,
+    opacity: 0.75,
+  },
 });
