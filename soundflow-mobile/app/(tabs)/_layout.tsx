@@ -1,19 +1,19 @@
 import { StyleSheet, View } from 'react-native';
 import { Tabs } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/theme/colors';
 import { MiniPlayer } from '@/components/MiniPlayer';
+import { AppIcon, AppIconName } from '@/components/AppIcon';
 
 function TabIcon({
   name,
   focused,
 }: {
-  name: keyof typeof Ionicons.glyphMap;
+  name: AppIconName;
   focused: boolean;
 }) {
   return (
     <View style={[styles.iconPill, focused && styles.iconPillActive]}>
-      <Ionicons
+      <AppIcon
         name={name}
         size={21}
         color={focused ? Colors.accentDark : Colors.textSecondary}

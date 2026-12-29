@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Href, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { AppIcon } from '@/components/AppIcon';
 import { Colors } from '@/theme/colors';
 import { useLibraryStore } from '@/store/useLibraryStore';
 import { usePlayerStore } from '@/store/usePlayerStore';
@@ -44,13 +44,13 @@ export default function LibraryScreen() {
 
           <Pressable onPress={() => router.push('/liked' as Href)} style={styles.card}>
             <View style={[styles.iconBox, { backgroundColor: Colors.accentSoft }]}>
-              <Ionicons name="heart" size={22} color={Colors.accent} />
+              <AppIcon name="heart" size={22} color={Colors.accent} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.cardTitle}>Liked Songs</Text>
               <Text style={styles.cardSub}>{likedSongs.length} songs</Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={Colors.textSecondary} />
+            <AppIcon name="chevron-forward" size={18} color={Colors.textSecondary} />
           </Pressable>
 
           {recentlyPlayed.length > 0 && (

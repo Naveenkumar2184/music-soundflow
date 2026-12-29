@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { AppIcon } from '@/components/AppIcon';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { Colors } from '@/theme/colors';
 import { usePlayerStore } from '@/store/usePlayerStore';
@@ -55,7 +55,7 @@ export default function PlayerScreen() {
         <SafeAreaView style={styles.container}>
           <View style={styles.topBar}>
             <Pressable onPress={() => router.back()} style={styles.circleBtn}>
-              <Ionicons name="chevron-back" size={22} color={Colors.textPrimary} />
+              <AppIcon name="chevron-back" size={22} color={Colors.textPrimary} />
             </Pressable>
           </View>
           <View style={styles.emptyBox}>
@@ -122,11 +122,11 @@ export default function PlayerScreen() {
       <SafeAreaView style={styles.container}>
         <View style={styles.topBar}>
           <Pressable onPress={() => router.back()} style={styles.circleBtn}>
-            <Ionicons name="chevron-back" size={22} color={Colors.textPrimary} />
+            <AppIcon name="chevron-back" size={22} color={Colors.textPrimary} />
           </Pressable>
           <Text style={styles.nowPlayingLabel}>NOW PLAYING</Text>
           <Pressable onPress={() => setShowQueue((v) => !v)} style={styles.circleBtn}>
-            <Ionicons
+            <AppIcon
               name={showQueue ? 'musical-notes' : 'ellipsis-horizontal'}
               size={20}
               color={showQueue ? Colors.accent : Colors.textPrimary}
@@ -154,7 +154,7 @@ export default function PlayerScreen() {
                   </Pressable>
                   {!active && (
                     <Pressable onPress={() => removeFromQueue(item.id)} hitSlop={8}>
-                      <Ionicons name="close" size={18} color={Colors.textSecondary} />
+                      <AppIcon name="close" size={18} color={Colors.textSecondary} />
                     </Pressable>
                   )}
                 </View>
@@ -171,7 +171,7 @@ export default function PlayerScreen() {
               {artwork ? (
                 <Image source={{ uri: artwork }} style={styles.artwork} />
               ) : (
-                <Ionicons name="musical-notes" size={72} color={Colors.accent} />
+                <AppIcon name="musical-notes" size={72} color={Colors.accent} />
               )}
             </View>
 
@@ -236,7 +236,7 @@ export default function PlayerScreen() {
 
               <View style={styles.arcCenterInfo}>
                 <Pressable onPress={() => void toggleLike(currentTrack)} hitSlop={10}>
-                  <Ionicons
+                  <AppIcon
                     name={isLiked ? 'heart' : 'heart-outline'}
                     size={22}
                     color={isLiked ? Colors.accent : Colors.textSecondary}
@@ -251,7 +251,7 @@ export default function PlayerScreen() {
             {/* Transport Controls */}
             <View style={styles.controlsRow}>
               <Pressable onPress={toggleShuffle} hitSlop={10}>
-                <Ionicons
+                <AppIcon
                   name="shuffle"
                   size={22}
                   color={shuffle ? Colors.accent : Colors.textSecondary}
@@ -259,7 +259,7 @@ export default function PlayerScreen() {
               </Pressable>
 
               <Pressable onPress={previousTrack} hitSlop={10}>
-                <Ionicons name="play-skip-back" size={28} color={Colors.textPrimary} />
+                <AppIcon name="play-skip-back" size={28} color={Colors.textPrimary} />
               </Pressable>
 
               <View style={styles.playOuterRing}>
@@ -267,7 +267,7 @@ export default function PlayerScreen() {
                   {isBuffering ? (
                     <ActivityIndicator color={Colors.accentDark} size="small" />
                   ) : (
-                    <Ionicons
+                    <AppIcon
                       name={isPlaying ? 'pause' : 'play'}
                       size={30}
                       color={Colors.accentDark}
@@ -277,11 +277,11 @@ export default function PlayerScreen() {
               </View>
 
               <Pressable onPress={nextTrack} hitSlop={10}>
-                <Ionicons name="play-skip-forward" size={28} color={Colors.textPrimary} />
+                <AppIcon name="play-skip-forward" size={28} color={Colors.textPrimary} />
               </Pressable>
 
               <Pressable onPress={cycleRepeatMode} hitSlop={10} style={styles.repeatBtn}>
-                <Ionicons
+                <AppIcon
                   name="repeat"
                   size={22}
                   color={repeatMode !== 'off' ? Colors.accent : Colors.textSecondary}

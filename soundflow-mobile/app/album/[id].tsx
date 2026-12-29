@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { AppIcon } from '@/components/AppIcon';
 import { Colors } from '@/theme/colors';
 import { fetchAlbumDetail, resolveMediaUrl } from '@/services/api';
 import { AlbumDetail } from '@/types/music';
@@ -30,7 +30,7 @@ export default function AlbumDetailScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.topBar}>
         <Pressable onPress={() => router.back()} hitSlop={10}>
-          <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
+          <AppIcon name="arrow-back" size={24} color={Colors.textPrimary} />
         </Pressable>
       </View>
 
@@ -49,7 +49,7 @@ export default function AlbumDetailScreen() {
               {cover ? (
                 <Image source={{ uri: cover }} style={styles.cover} />
               ) : (
-                <Ionicons name="disc-outline" size={48} color={Colors.textSecondary} />
+                <AppIcon name="disc-outline" size={48} color={Colors.textSecondary} />
               )}
             </View>
             <Text style={styles.title}>{album.title}</Text>
@@ -63,7 +63,7 @@ export default function AlbumDetailScreen() {
                 onPress={() => setQueueAndPlay(album.songs, 0)}
                 style={styles.playAllBtn}
               >
-                <Ionicons name="play" size={16} color="#fff" />
+                <AppIcon name="play" size={16} color="#fff" />
                 <Text style={styles.playAllText}>Play Album</Text>
               </Pressable>
             )}

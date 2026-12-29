@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { AppIcon } from '@/components/AppIcon';
 import { Colors } from '@/theme/colors';
 import { fetchAlbums, fetchArtists, searchSongs } from '@/services/api';
 import { Album, Artist, Song } from '@/types/music';
@@ -70,7 +70,7 @@ export default function SearchScreen() {
       <View style={styles.header}>
         <Text style={styles.title}>Search</Text>
         <View style={styles.searchBox}>
-          <Ionicons name="search" size={18} color={Colors.textSecondary} />
+          <AppIcon name="search" size={18} color={Colors.textSecondary} />
           <TextInput
             value={query}
             onChangeText={setQuery}
@@ -81,7 +81,7 @@ export default function SearchScreen() {
           />
           {query.length > 0 && (
             <Pressable onPress={() => setQuery('')} hitSlop={8}>
-              <Ionicons name="close-circle" size={18} color={Colors.textSecondary} />
+              <AppIcon name="close-circle" size={18} color={Colors.textSecondary} />
             </Pressable>
           )}
         </View>
@@ -96,7 +96,7 @@ export default function SearchScreen() {
 
         {!query.trim() && !loading && (
           <View style={styles.emptyCard}>
-            <Ionicons name="musical-notes-outline" size={32} color={Colors.accent} />
+            <AppIcon name="musical-notes-outline" size={32} color={Colors.accent} />
             <Text style={styles.emptyTitle}>Discover Tamil Music</Text>
             <Text style={styles.emptySub}>
               Search by song title, composer, singer, or movie album.
@@ -114,10 +114,10 @@ export default function SearchScreen() {
                 style={styles.chipRow}
               >
                 <View style={styles.iconCircle}>
-                  <Ionicons name="person" size={16} color={Colors.accent} />
+                  <AppIcon name="person" size={16} color={Colors.accent} />
                 </View>
                 <Text style={styles.chipText}>{artist.name}</Text>
-                <Ionicons name="chevron-forward" size={16} color={Colors.textSecondary} />
+                <AppIcon name="chevron-forward" size={16} color={Colors.textSecondary} />
               </Pressable>
             ))}
           </View>
@@ -133,7 +133,7 @@ export default function SearchScreen() {
                 style={styles.chipRow}
               >
                 <View style={styles.iconCircle}>
-                  <Ionicons name="disc" size={16} color={Colors.accent} />
+                  <AppIcon name="disc" size={16} color={Colors.accent} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.chipText}>{album.title}</Text>
@@ -141,7 +141,7 @@ export default function SearchScreen() {
                     <Text style={styles.chipSub}>{album.artistName}</Text>
                   )}
                 </View>
-                <Ionicons name="chevron-forward" size={16} color={Colors.textSecondary} />
+                <AppIcon name="chevron-forward" size={16} color={Colors.textSecondary} />
               </Pressable>
             ))}
           </View>

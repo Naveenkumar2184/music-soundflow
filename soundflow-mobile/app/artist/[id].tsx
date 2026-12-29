@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { AppIcon } from '@/components/AppIcon';
 import { Colors } from '@/theme/colors';
 import { fetchArtistDetail } from '@/services/api';
 import { ArtistDetail } from '@/types/music';
@@ -28,7 +28,7 @@ export default function ArtistDetailScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.topBar}>
         <Pressable onPress={() => router.back()} hitSlop={10}>
-          <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
+          <AppIcon name="arrow-back" size={24} color={Colors.textPrimary} />
         </Pressable>
       </View>
 
@@ -44,7 +44,7 @@ export default function ArtistDetailScreen() {
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.hero}>
             <View style={styles.avatar}>
-              <Ionicons name="person" size={40} color={Colors.textSecondary} />
+              <AppIcon name="person" size={40} color={Colors.textSecondary} />
             </View>
             <Text style={styles.name}>{artist.name}</Text>
             {artist.bio && <Text style={styles.bio}>{artist.bio}</Text>}
@@ -54,7 +54,7 @@ export default function ArtistDetailScreen() {
                 onPress={() => setQueueAndPlay(artist.songs, 0)}
                 style={styles.playAllBtn}
               >
-                <Ionicons name="play" size={16} color="#fff" />
+                <AppIcon name="play" size={16} color="#fff" />
                 <Text style={styles.playAllText}>Play All ({artist.songs.length})</Text>
               </Pressable>
             )}

@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { usePlayerStore } from '@/store/usePlayerStore';
 import { useAuthStore } from '@/store/useAuthStore';
-import { getSongStreamUrl, recordSongPlay } from '@/services/api';
+import { recordSongPlay, resolveDirectStreamUrl } from '@/services/api';
 
 interface AudioControls {
   togglePlayPause: () => void;
@@ -36,6 +36,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const loadedTrackIdRef = useRef<string | null>(null);
   const loadedTriggerRef = useRef<number>(0);
   const handledFinishRef = useRef(false);
+  const pendingPlayRef = useRef(false);
 
   // Configure native background audio & interruption handling
   useEffect(() => {
@@ -68,23 +69,34 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     loadedTrackIdRef.current = currentTrack.id;
     loadedTriggerRef.current = playTrigger;
     handledFinishRef.current = false;
+    pendingPlayRef.current = true;
     setError(null);
 
-    try {
-      player.replace({ uri: getSongStreamUrl(currentTrack.id) });
-      try {
-        player.loop = repeatMode === 'one';
-      } catch {
-        // ignore on platforms where loop setter requires loaded state
-      }
-      player.play();
-      if (useAuthStore.getState().accessToken) {
-        recordSongPlay(currentTrack.id).catch(() => {});
-      }
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Unable to stream audio');
-      setIsPlaying(false);
-    }
+    let cancelled = false;
+    resolveDirectStreamUrl(currentTrack.id)
+      .then((streamUrl) => {
+        if (cancelled) return;
+        player.replace({ uri: streamUrl });
+        try {
+          player.loop = repeatMode === 'one';
+        } catch {
+          // ignore on platforms where loop setter requires loaded state
+        }
+        player.play();
+        if (useAuthStore.getState().accessToken) {
+          recordSongPlay(currentTrack.id).catch(() => {});
+        }
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        pendingPlayRef.current = false;
+        setError(err instanceof Error ? err.message : 'Unable to stream audio');
+        setIsPlaying(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [currentTrack, playTrigger, player, repeatMode, setError, setIsPlaying]);
 
   // Keep loop flag synced with repeatMode
@@ -107,6 +119,17 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     setPlaybackProgress(posMs, durMs, status.isBuffering);
     setIsPlaying(status.playing);
 
+    if (status.isLoaded && pendingPlayRef.current && !status.playing) {
+      pendingPlayRef.current = false;
+      try {
+        player.play();
+      } catch {
+        // ignore
+      }
+    } else if (status.playing) {
+      pendingPlayRef.current = false;
+    }
+
     if (status.didJustFinish && !handledFinishRef.current) {
       handledFinishRef.current = true;
       if (repeatMode === 'one') {
@@ -122,6 +145,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     status.currentTime,
     status.duration,
     status.isBuffering,
+    status.isLoaded,
     status.playing,
     status.didJustFinish,
     repeatMode,
@@ -156,13 +180,17 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     if (!currentTrack) return;
     setError(null);
     loadedTrackIdRef.current = null;
-    try {
-      player.replace({ uri: getSongStreamUrl(currentTrack.id) });
-      player.play();
-      loadedTrackIdRef.current = currentTrack.id;
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Retry failed');
-    }
+    pendingPlayRef.current = true;
+    resolveDirectStreamUrl(currentTrack.id)
+      .then((streamUrl) => {
+        player.replace({ uri: streamUrl });
+        player.play();
+        loadedTrackIdRef.current = currentTrack.id;
+      })
+      .catch((err: unknown) => {
+        pendingPlayRef.current = false;
+        setError(err instanceof Error ? err.message : 'Retry failed');
+      });
   }, [currentTrack, player, setError]);
 
   return (

@@ -1,5 +1,5 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { AppIcon } from '@/components/AppIcon';
 import { Colors } from '@/theme/colors';
 import { Song } from '@/types/music';
 import { resolveMediaUrl } from '@/services/api';
@@ -29,7 +29,7 @@ export function SongRow({ song, isActive = false, onPress, onMorePress }: SongRo
         {artwork ? (
           <Image source={{ uri: artwork }} style={styles.artwork} />
         ) : (
-          <Ionicons name="musical-notes" size={20} color={Colors.textSecondary} />
+          <AppIcon name="musical-notes" size={20} color={Colors.textSecondary} />
         )}
       </View>
 
@@ -50,7 +50,7 @@ export function SongRow({ song, isActive = false, onPress, onMorePress }: SongRo
 
       {onMorePress && (
         <Pressable onPress={onMorePress} hitSlop={10} style={styles.moreBtn}>
-          <Ionicons name="ellipsis-vertical" size={18} color={Colors.textSecondary} />
+          <AppIcon name="ellipsis-vertical" size={18} color={Colors.textSecondary} />
         </Pressable>
       )}
     </Pressable>

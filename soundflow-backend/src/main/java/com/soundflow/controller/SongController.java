@@ -30,6 +30,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -80,6 +81,7 @@ public class SongController {
     @Operation(summary = "Stream MP3 audio with HTTP Range (206) support or signed R2 redirect")
     public ResponseEntity<?> streamSong(
             @PathVariable UUID id,
+            @RequestParam(value = "format", required = false) String format,
             @RequestHeader(value = HttpHeaders.RANGE, required = false) String rangeHeader
     ) throws IOException {
         Song song = songRepository.findById(id)
@@ -88,9 +90,15 @@ public class SongController {
         String storageKey = song.getAudioStorageKey();
         String signedUrl = storageService.generateSignedUrl(storageKey, Duration.ofMinutes(15));
         if (signedUrl != null) {
+            if ("json".equalsIgnoreCase(format)) {
+                return ResponseEntity.ok(Map.of("url", signedUrl));
+            }
             return ResponseEntity.status(HttpStatus.FOUND)
                     .location(URI.create(signedUrl))
                     .build();
+        }
+        if ("json".equalsIgnoreCase(format)) {
+            return ResponseEntity.ok(Map.of("url", "/api/songs/" + id + "/stream"));
         }
 
         Path localPath = storageService.resolveLocalPath(storageKey);

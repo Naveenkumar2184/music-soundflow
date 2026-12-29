@@ -2,8 +2,6 @@ import React, { useEffect } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useFonts } from 'expo-font';
-import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/theme/colors';
 import { AudioPlayerProvider } from '@/components/AudioPlayerProvider';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -35,7 +33,6 @@ class RootErrorBoundary extends React.Component<
 
 export default function RootLayout() {
   const hydrate = useAuthStore((s) => s.hydrate);
-  useFonts(Ionicons.font);
 
   useEffect(() => {
     void hydrate();

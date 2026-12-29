@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { AppIcon } from '@/components/AppIcon';
 import { Colors } from '@/theme/colors';
 import { fetchArtists, fetchSongs, resolveMediaUrl } from '@/services/api';
 import { Artist, Song } from '@/types/music';
@@ -89,7 +89,7 @@ export default function HomeScreen() {
                 {user?.profileImage ? (
                   <Image source={{ uri: user.profileImage }} style={styles.fillImg} />
                 ) : (
-                  <Ionicons name="musical-notes" size={18} color={Colors.accent} />
+                  <AppIcon name="musical-notes" size={18} color={Colors.accent} />
                 )}
               </View>
               <View>
@@ -102,7 +102,7 @@ export default function HomeScreen() {
               onPress={() => router.push('/(tabs)/search')}
               style={styles.bellBtn}
             >
-              <Ionicons name="search" size={19} color={Colors.textPrimary} />
+              <AppIcon name="search" size={19} color={Colors.textPrimary} />
             </Pressable>
           </View>
 
@@ -151,7 +151,7 @@ export default function HomeScreen() {
                             {art ? (
                               <Image source={{ uri: art }} style={styles.fillImg} />
                             ) : (
-                              <Ionicons name="musical-notes" size={32} color={Colors.textSecondary} />
+                              <AppIcon name="musical-notes" size={32} color={Colors.textSecondary} />
                             )}
                           </View>
                           <Text numberOfLines={1} style={styles.cardTitle}>
@@ -186,7 +186,7 @@ export default function HomeScreen() {
                           {item.imageUrl ? (
                             <Image source={{ uri: item.imageUrl }} style={styles.fillImg} />
                           ) : (
-                            <Ionicons name="person" size={26} color={Colors.textSecondary} />
+                            <AppIcon name="person" size={26} color={Colors.textSecondary} />
                           )}
                         </View>
                         <Text numberOfLines={1} style={styles.artistName}>

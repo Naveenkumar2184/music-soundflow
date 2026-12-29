@@ -1,6 +1,6 @@
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { AppIcon } from '@/components/AppIcon';
 import { Colors } from '@/theme/colors';
 import { usePlayerStore } from '@/store/usePlayerStore';
 import { useAudioControls } from '@/components/AudioPlayerProvider';
@@ -25,7 +25,7 @@ export function MiniPlayer() {
           {artwork ? (
             <Image source={{ uri: artwork }} style={styles.art} />
           ) : (
-            <Ionicons name="musical-notes" size={18} color={Colors.accent} />
+            <AppIcon name="musical-notes" size={18} color={Colors.accent} />
           )}
         </View>
 
@@ -42,7 +42,7 @@ export function MiniPlayer() {
           {isBuffering ? (
             <ActivityIndicator size="small" color={Colors.accentDark} />
           ) : (
-            <Ionicons
+            <AppIcon
               name={isPlaying ? 'pause' : 'play'}
               size={18}
               color={Colors.accentDark}
@@ -51,7 +51,7 @@ export function MiniPlayer() {
         </Pressable>
 
         <Pressable onPress={nextTrack} hitSlop={10} style={styles.ctrlBtn}>
-          <Ionicons name="play-skip-forward" size={19} color={Colors.textPrimary} />
+          <AppIcon name="play-skip-forward" size={19} color={Colors.textPrimary} />
         </Pressable>
       </Pressable>
 

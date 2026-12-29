@@ -35,6 +35,18 @@ export function getSongStreamUrl(songId: string): string {
   return `${API_BASE_URL}/api/songs/${songId}/stream`;
 }
 
+export async function resolveDirectStreamUrl(songId: string): Promise<string> {
+  try {
+    const res = await apiFetch<{ url: string }>(`/api/songs/${songId}/stream?format=json`);
+    if (res?.url) {
+      return res.url.startsWith('http') ? res.url : `${API_BASE_URL}${res.url}`;
+    }
+  } catch {
+    // Fallback to stream endpoint directly
+  }
+  return getSongStreamUrl(songId);
+}
+
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const token = authTokenProvider?.();
   const headers: Record<string, string> = {

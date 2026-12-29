@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { AppIcon } from '@/components/AppIcon';
 import { Colors } from '@/theme/colors';
 import { useLibraryStore } from '@/store/useLibraryStore';
 import { usePlayerStore } from '@/store/usePlayerStore';
@@ -28,7 +28,7 @@ export default function LikedSongsScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.topBar}>
         <Pressable onPress={() => router.back()} hitSlop={10}>
-          <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
+          <AppIcon name="arrow-back" size={24} color={Colors.textPrimary} />
         </Pressable>
         <Text style={styles.headerTitle}>Liked Songs</Text>
         <View style={{ width: 24 }} />
@@ -37,7 +37,7 @@ export default function LikedSongsScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.hero}>
           <View style={styles.heartBadge}>
-            <Ionicons name="heart" size={40} color={Colors.accent} />
+            <AppIcon name="heart" size={40} color={Colors.accent} />
           </View>
           <Text style={styles.title}>Liked Songs</Text>
           <Text style={styles.count}>{likedSongs.length} Tamil tracks</Text>
@@ -48,11 +48,11 @@ export default function LikedSongsScreen() {
                 onPress={() => setQueueAndPlay(likedSongs, 0)}
                 style={styles.playBtn}
               >
-                <Ionicons name="play" size={16} color="#fff" />
+                <AppIcon name="play" size={16} color="#fff" />
                 <Text style={styles.playText}>Play All</Text>
               </Pressable>
               <Pressable onPress={handleShufflePlay} style={styles.shuffleBtn}>
-                <Ionicons name="shuffle" size={16} color={Colors.textPrimary} />
+                <AppIcon name="shuffle" size={16} color={Colors.textPrimary} />
                 <Text style={styles.shuffleText}>Shuffle</Text>
               </Pressable>
             </View>
@@ -74,7 +74,7 @@ export default function LikedSongsScreen() {
                 />
               </View>
               <Pressable onPress={() => void toggleLike(song)} hitSlop={10} style={{ padding: 6 }}>
-                <Ionicons name="heart" size={20} color={Colors.accent} />
+                <AppIcon name="heart" size={20} color={Colors.accent} />
               </Pressable>
             </View>
           ))

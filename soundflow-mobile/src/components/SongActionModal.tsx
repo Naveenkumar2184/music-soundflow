@@ -1,5 +1,5 @@
 import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { AppIcon, AppIconName } from '@/components/AppIcon';
 import { useRouter } from 'expo-router';
 import { Colors } from '@/theme/colors';
 import { Song } from '@/types/music';
@@ -36,7 +36,7 @@ export function SongActionModal({
               {artwork ? (
                 <Image source={{ uri: artwork }} style={styles.art} />
               ) : (
-                <Ionicons name="musical-notes" size={22} color={Colors.textSecondary} />
+                <AppIcon name="musical-notes" size={22} color={Colors.textSecondary} />
               )}
             </View>
             <View style={{ flex: 1 }}>
@@ -118,14 +118,14 @@ function ActionItem({
   iconColor = Colors.textPrimary,
   onPress,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: AppIconName;
   label: string;
   iconColor?: string;
   onPress: () => void;
 }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.item, pressed && { opacity: 0.7 }]}>
-      <Ionicons name={icon} size={22} color={iconColor} />
+      <AppIcon name={icon} size={22} color={iconColor} />
       <Text style={styles.itemLabel}>{label}</Text>
     </Pressable>
   );
