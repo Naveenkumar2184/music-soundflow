@@ -1,0 +1,23 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Java / Maven
+soundflow-backend/target/
+soundflow-backend/.mvn/wrapper/maven-wrapper.jar
+
+# Node / Vite / Expo
+**/node_modules/
+soundflow-admin/dist/
+soundflow-mobile/.expo/
+soundflow-mobile/dist/
+soundflow-mobile/web-build/
+*.log

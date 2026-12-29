@@ -1,0 +1,17 @@
+export const Colors = {
+  background: '#0D110A',
+  backgroundMid: '#161E0F',
+  backgroundTop: '#212D15',
+  surface: '#161D10',
+  elevated: '#1F2817',
+  glass: 'rgba(255, 255, 255, 0.06)',
+  glassBorder: 'rgba(255, 255, 255, 0.10)',
+  border: '#2A3520',
+  textPrimary: '#F7FAF2',
+  textSecondary: '#9CA890',
+  accent: '#C2EE2B',
+  accentDark: '#0B0F07',
+  accentSoft: 'rgba(194, 238, 43, 0.16)',
+  success: '#22C55E',
+  danger: '#EF4444',
+} as const;
