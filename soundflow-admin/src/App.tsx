@@ -80,6 +80,8 @@ export default function App() {
     language: 'Tamil',
     releaseYear: '',
   });
+  const [editArtwork, setEditArtwork] = useState<File | null>(null);
+  const [editArtworkPreview, setEditArtworkPreview] = useState<string | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
 
   const loadSongs = async (query = searchQuery) => {
@@ -219,6 +221,8 @@ export default function App() {
       language: song.language,
       releaseYear: song.releaseYear ? String(song.releaseYear) : '',
     });
+    setEditArtwork(null);
+    setEditArtworkPreview(resolveMediaUrl(song.artworkUrl));
   };
 
   const handleSaveEdit = async () => {
@@ -232,9 +236,12 @@ export default function App() {
         genre: editForm.genre,
         language: editForm.language,
         releaseYear: editForm.releaseYear ? Number(editForm.releaseYear) : null,
+        artwork: editArtwork,
       });
       setSongs((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
       setEditingSong(null);
+      setEditArtwork(null);
+      setEditArtworkPreview(null);
     } finally {
       setSavingEdit(false);
     }
@@ -763,6 +770,47 @@ export default function App() {
               <button className="btn btn-secondary" style={{ padding: 6 }} onClick={() => setEditingSong(null)}>
                 <X size={14} />
               </button>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              <div
+                style={{
+                  width: 72,
+                  height: 72,
+                  borderRadius: 10,
+                  backgroundColor: 'var(--bg-elevated)',
+                  border: '1px solid var(--border-subtle)',
+                  overflow: 'hidden',
+                  display: 'grid',
+                  placeItems: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                {editArtworkPreview ? (
+                  <img
+                    src={editArtworkPreview}
+                    alt={editForm.title}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                ) : (
+                  <Music size={22} color="var(--text-secondary)" />
+                )}
+              </div>
+              <label className="btn btn-secondary" style={{ fontSize: 12 }}>
+                <ImagePlus size={14} />
+                Change Cover Artwork
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  hidden
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] ?? null;
+                    if (!file) return;
+                    setEditArtwork(file);
+                    setEditArtworkPreview(URL.createObjectURL(file));
+                  }}
+                />
+              </label>
             </div>
             <input
               className="input"

@@ -78,6 +78,22 @@ public class AdminSongController {
         return ResponseEntity.ok(adminSongService.updateSong(id, request, null));
     }
 
+    @PatchMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Update song metadata and/or replace cover artwork")
+    public ResponseEntity<SongDto> updateMultipart(
+            @PathVariable UUID id,
+            @RequestPart(value = "artwork", required = false) MultipartFile artwork,
+            @RequestParam(value = "title", required = false) String title,
+            @RequestParam(value = "artistName", required = false) String artistName,
+            @RequestParam(value = "albumTitle", required = false) String albumTitle,
+            @RequestParam(value = "genre", required = false) String genre,
+            @RequestParam(value = "language", required = false) String language,
+            @RequestParam(value = "releaseYear", required = false) Integer releaseYear
+    ) {
+        UpdateSongRequest req = new UpdateSongRequest(title, artistName, albumTitle, genre, language, releaseYear);
+        return ResponseEntity.ok(adminSongService.updateSong(id, req, artwork));
+    }
+
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete a song and clean up stored audio and artwork")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {

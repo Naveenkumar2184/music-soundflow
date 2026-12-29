@@ -162,12 +162,39 @@ export async function updateAdminSong(
     genre: string;
     language: string;
     releaseYear: number | null;
+    artwork?: File | null;
   }
 ): Promise<SongItem> {
+  if (payload.artwork) {
+    const form = new FormData();
+    form.append('artwork', payload.artwork);
+    if (payload.title.trim()) form.append('title', payload.title.trim());
+    if (payload.artistName.trim()) form.append('artistName', payload.artistName.trim());
+    form.append('albumTitle', payload.albumTitle.trim());
+    form.append('genre', payload.genre.trim());
+    if (payload.language.trim()) form.append('language', payload.language.trim());
+    if (payload.releaseYear !== null) form.append('releaseYear', String(payload.releaseYear));
+
+    const response = await fetch(`${API_BASE_URL}/api/admin/songs/${id}`, {
+      method: 'PATCH',
+      headers: authHeaders(),
+      body: form,
+    });
+    if (!response.ok) throw new Error(await parseError(response));
+    return response.json() as Promise<SongItem>;
+  }
+
   const response = await fetch(`${API_BASE_URL}/api/admin/songs/${id}`, {
     method: 'PATCH',
     headers: authHeaders({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      title: payload.title,
+      artistName: payload.artistName,
+      albumTitle: payload.albumTitle,
+      genre: payload.genre,
+      language: payload.language,
+      releaseYear: payload.releaseYear,
+    }),
   });
   if (!response.ok) throw new Error(await parseError(response));
   return response.json() as Promise<SongItem>;
