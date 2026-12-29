@@ -58,4 +58,5 @@ soundflow:
     refresh-token-ttl-days: ${JWT_REFRESH_TTL_DAYS:30}
     google-client-id: ${GOOGLE_CLIENT_ID:}
     admin-emails: ${ADMIN_EMAILS:}
+    admin-passcode: ${ADMIN_PASSCODE:}
     rate-limit-per-minute: ${RATE_LIMIT_PER_MINUTE:180}

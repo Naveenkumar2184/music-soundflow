@@ -14,6 +14,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
@@ -28,6 +30,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final GoogleTokenVerifierService googleVerifier;
     private final Set<String> adminEmails;
+    private final String adminPasscode;
     private final long refreshTokenTtlDays;
 
     public AuthService(
@@ -36,6 +39,7 @@ public class AuthService {
             JwtService jwtService,
             GoogleTokenVerifierService googleVerifier,
             @Value("${soundflow.security.admin-emails:}") String adminEmailsRaw,
+            @Value("${soundflow.security.admin-passcode:}") String adminPasscode,
             @Value("${soundflow.security.refresh-token-ttl-days:30}") long refreshTokenTtlDays
     ) {
         this.userRepository = userRepository;
@@ -47,6 +51,7 @@ public class AuthService {
                 .map(String::toLowerCase)
                 .filter(s -> !s.isEmpty())
                 .collect(Collectors.toSet());
+        this.adminPasscode = adminPasscode != null ? adminPasscode.trim() : "";
         this.refreshTokenTtlDays = refreshTokenTtlDays;
     }
 
@@ -65,6 +70,29 @@ public class AuthService {
         } else if (user.getRole() == null) {
             user.setRole(UserRole.USER);
         }
+        user = userRepository.save(user);
+
+        return issueTokens(user);
+    }
+
+    @Transactional
+    public AuthDtos.AuthResponse loginWithAdminPasscode(String passcode) {
+        if (adminPasscode.isEmpty() || passcode == null || !MessageDigest.isEqual(
+                adminPasscode.getBytes(StandardCharsets.UTF_8),
+                passcode.trim().getBytes(StandardCharsets.UTF_8))) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid admin passcode");
+        }
+
+        String adminEmail = adminEmails.stream().findFirst().orElse("admin@soundflow.app");
+        User user = userRepository.findByEmail(adminEmail).orElseGet(User::new);
+        user.setEmail(adminEmail);
+        if (user.getName() == null || user.getName().isBlank()) {
+            user.setName("SoundFlow Studio Admin");
+        }
+        if (user.getProvider() == null || user.getProvider().isBlank()) {
+            user.setProvider("LOCAL");
+        }
+        user.setRole(UserRole.ADMIN);
         user = userRepository.save(user);
 
         return issueTokens(user);

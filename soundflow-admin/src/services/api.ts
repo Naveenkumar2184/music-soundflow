@@ -88,6 +88,18 @@ export async function fetchHealth(): Promise<HealthResponse> {
   return response.json() as Promise<HealthResponse>;
 }
 
+export async function loginAdminPasscode(passcode: string): Promise<string> {
+  const response = await fetch(`${API_BASE_URL}/api/auth/admin-login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ passcode }),
+  });
+  if (!response.ok) throw new Error(await parseError(response));
+  const data = (await response.json()) as { accessToken: string };
+  setAdminToken(data.accessToken);
+  return data.accessToken;
+}
+
 export async function extractMp3Metadata(file: File): Promise<ExtractedMetadata> {
   const form = new FormData();
   form.append('file', file);

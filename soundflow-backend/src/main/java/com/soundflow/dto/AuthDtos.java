@@ -13,6 +13,10 @@ public final class AuthDtos {
             @NotBlank String idToken
     ) {}
 
+    public record AdminPasscodeRequest(
+            @NotBlank String passcode
+    ) {}
+
     public record RefreshRequest(
             @NotBlank String refreshToken
     ) {}

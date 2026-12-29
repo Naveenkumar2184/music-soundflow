@@ -25,6 +25,12 @@ public class AuthController {
         return ResponseEntity.ok(authService.loginWithGoogle(request.idToken()));
     }
 
+    @PostMapping("/admin-login")
+    @Operation(summary = "Authenticate studio admin with configured ADMIN_PASSCODE")
+    public ResponseEntity<AuthDtos.AuthResponse> adminLogin(@Valid @RequestBody AuthDtos.AdminPasscodeRequest request) {
+        return ResponseEntity.ok(authService.loginWithAdminPasscode(request.passcode()));
+    }
+
     @PostMapping("/refresh")
     @Operation(summary = "Rotate refresh token and issue a new JWT access token")
     public ResponseEntity<AuthDtos.AuthResponse> refresh(@Valid @RequestBody AuthDtos.RefreshRequest request) {

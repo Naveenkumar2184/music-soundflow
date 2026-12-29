@@ -17,8 +17,11 @@ import {
   extractMp3Metadata,
   fetchAdminSongs,
   fetchHealth,
+  getAdminToken,
   HealthResponse,
+  loginAdminPasscode,
   resolveMediaUrl,
+  setAdminToken,
   SongItem,
   updateAdminSong,
   uploadSong,
@@ -57,6 +60,10 @@ function formatBytes(bytes: number): string {
 export default function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState<string | null>(null);
+  const [adminToken, setTokenState] = useState<string | null>(() => getAdminToken());
+  const [passcode, setPasscode] = useState('');
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [loggingIn, setLoggingIn] = useState(false);
 
   const [staged, setStaged] = useState<StagedUpload[]>([]);
   const [songs, setSongs] = useState<SongItem[]>([]);
@@ -233,6 +240,27 @@ export default function App() {
     }
   };
 
+  const handleAdminUnlock = async () => {
+    if (!passcode.trim()) return;
+    setLoggingIn(true);
+    setAuthError(null);
+    try {
+      const token = await loginAdminPasscode(passcode.trim());
+      setTokenState(token);
+      setPasscode('');
+      await loadSongs('');
+    } catch (err: unknown) {
+      setAuthError(err instanceof Error ? err.message : 'Invalid passcode');
+    } finally {
+      setLoggingIn(false);
+    }
+  };
+
+  const handleLogout = () => {
+    setAdminToken(null);
+    setTokenState(null);
+  };
+
   const genres = Array.from(new Set(songs.map((s) => s.genre).filter(Boolean))) as string[];
   const visibleSongs = genreFilter ? songs.filter((s) => s.genre === genreFilter) : songs;
 
@@ -271,27 +299,78 @@ export default function App() {
           </div>
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            padding: '6px 12px',
-            borderRadius: 999,
-            backgroundColor: 'var(--bg-elevated)',
-            border: '1px solid var(--border-subtle)',
-            fontSize: 12,
-          }}
-        >
-          <Activity
-            size={14}
-            color={health ? 'var(--success)' : healthError ? 'var(--danger)' : 'var(--text-secondary)'}
-          />
-          <span>{health ? `API ${health.status}` : healthError ? 'API Offline' : 'Checking...'}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {adminToken && (
+            <button className="btn btn-secondary" onClick={handleLogout}>
+              Sign Out
+            </button>
+          )}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '6px 12px',
+              borderRadius: 999,
+              backgroundColor: 'var(--bg-elevated)',
+              border: '1px solid var(--border-subtle)',
+              fontSize: 12,
+            }}
+          >
+            <Activity
+              size={14}
+              color={health ? 'var(--success)' : healthError ? 'var(--danger)' : 'var(--text-secondary)'}
+            />
+            <span>{health ? `API ${health.status}` : healthError ? 'API Offline' : 'Checking...'}</span>
+          </div>
         </div>
       </header>
 
       <main style={{ flex: 1, padding: '28px', maxWidth: 1200, width: '100%', margin: '0 auto', display: 'grid', gap: 24 }}>
+        {!adminToken && (
+          <section
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
+              borderRadius: 16,
+              padding: 20,
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+            }}
+          >
+            <div>
+              <h2 style={{ fontSize: 15, fontWeight: 600 }}>Admin Studio Unlock</h2>
+              <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
+                Enter your `ADMIN_PASSCODE` to authorize MP3 uploads and catalogue edits.
+              </p>
+              {authError && (
+                <p style={{ fontSize: 12, color: 'var(--danger)', marginTop: 4 }}>{authError}</p>
+              )}
+            </div>
+            <div style={{ display: 'flex', gap: 8, minWidth: 280 }}>
+              <input
+                type="password"
+                className="input"
+                placeholder="Admin passcode"
+                value={passcode}
+                onChange={(e) => setPasscode(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') void handleAdminUnlock();
+                }}
+              />
+              <button
+                className="btn btn-primary"
+                disabled={loggingIn || !passcode.trim()}
+                onClick={() => void handleAdminUnlock()}
+              >
+                {loggingIn ? 'Unlocking...' : 'Unlock'}
+              </button>
+            </div>
+          </section>
+        )}
         {/* Upload Dropzone */}
         <section
           style={{

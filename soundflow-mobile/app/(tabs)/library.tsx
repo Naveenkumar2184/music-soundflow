@@ -15,7 +15,6 @@ import { useLibraryStore } from '@/store/useLibraryStore';
 import { usePlayerStore } from '@/store/usePlayerStore';
 import { SongRow } from '@/components/SongRow';
 import { ScreenShell } from '@/components/ScreenShell';
-import { GoogleSignInCard } from '@/components/GoogleSignInCard';
 
 export default function LibraryScreen() {
   const router = useRouter();
@@ -43,8 +42,6 @@ export default function LibraryScreen() {
             <Text style={styles.title}>Your Library</Text>
           </View>
 
-          <GoogleSignInCard />
-
           <Pressable onPress={() => router.push('/liked' as Href)} style={styles.card}>
             <View style={[styles.iconBox, { backgroundColor: Colors.accentSoft }]}>
               <Ionicons name="heart" size={22} color={Colors.accent} />
@@ -56,14 +53,10 @@ export default function LibraryScreen() {
             <Ionicons name="chevron-forward" size={18} color={Colors.textSecondary} />
           </Pressable>
 
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Recently Played</Text>
-            {recentlyPlayed.length === 0 ? (
-              <Text style={styles.emptyText}>
-                Songs you stream will appear here automatically.
-              </Text>
-            ) : (
-              recentlyPlayed.slice(0, 10).map((song, idx) => (
+          {recentlyPlayed.length > 0 && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Recently Played</Text>
+              {recentlyPlayed.slice(0, 10).map((song, idx) => (
                 <SongRow
                   key={`${song.id}-${idx}`}
                   song={song}
@@ -73,9 +66,9 @@ export default function LibraryScreen() {
                     router.push('/player');
                   }}
                 />
-              ))
-            )}
-          </View>
+              ))}
+            </View>
+          )}
         </ScrollView>
       </SafeAreaView>
     </ScreenShell>
@@ -108,5 +101,4 @@ const styles = StyleSheet.create({
   cardSub: { fontSize: 12, color: Colors.textSecondary, marginTop: 2 },
   section: { gap: 10 },
   sectionTitle: { fontSize: 17, fontWeight: '700', color: Colors.textPrimary },
-  emptyText: { fontSize: 13, color: Colors.textSecondary, lineHeight: 19 },
 });

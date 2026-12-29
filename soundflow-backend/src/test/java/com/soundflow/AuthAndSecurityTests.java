@@ -22,7 +22,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@TestPropertySource(properties = "soundflow.security.admin-emails=admin@soundflow.app")
+@TestPropertySource(properties = {
+        "soundflow.security.admin-emails=admin@soundflow.app",
+        "soundflow.security.admin-passcode=studio-secret-2026"
+})
 class AuthAndSecurityTests {
 
     @Autowired private MockMvc mockMvc;
@@ -99,6 +102,23 @@ class AuthAndSecurityTests {
 
         String adminAccess = objectMapper.readTree(adminLogin.getResponse().getContentAsString()).get("accessToken").asText();
         mockMvc.perform(get("/api/admin/songs").header(HttpHeaders.AUTHORIZATION, "Bearer " + adminAccess))
+                .andExpect(status().isOk());
+
+        // Admin passcode login: wrong passcode -> 401, valid passcode -> 200 + ADMIN access
+        mockMvc.perform(post("/api/auth/admin-login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"passcode\":\"wrong\"}"))
+                .andExpect(status().isUnauthorized());
+
+        MvcResult passcodeLogin = mockMvc.perform(post("/api/auth/admin-login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"passcode\":\"studio-secret-2026\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.user.role").value("ADMIN"))
+                .andReturn();
+
+        String passcodeJwt = objectMapper.readTree(passcodeLogin.getResponse().getContentAsString()).get("accessToken").asText();
+        mockMvc.perform(get("/api/admin/songs").header(HttpHeaders.AUTHORIZATION, "Bearer " + passcodeJwt))
                 .andExpect(status().isOk());
     }
 }

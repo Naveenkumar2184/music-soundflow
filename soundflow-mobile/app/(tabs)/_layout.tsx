@@ -31,6 +31,7 @@ export default function TabsLayout() {
             headerShown: false,
             tabBarShowLabel: false,
             tabBarStyle: styles.tabBar,
+            tabBarItemStyle: styles.tabBarItem,
           }}
         >
           <Tabs.Screen
@@ -85,7 +86,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 16,
     right: 16,
-    bottom: 14,
+    bottom: 18,
     height: 64,
     borderRadius: 32,
     backgroundColor: 'rgba(20, 26, 14, 0.96)',
@@ -95,6 +96,11 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
     paddingTop: 0,
     elevation: 12,
+  },
+  tabBarItem: {
+    height: 64,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   iconPill: {
     width: 44,
