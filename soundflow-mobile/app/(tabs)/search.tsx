@@ -23,8 +23,10 @@ import { ScreenShell } from '@/components/ScreenShell';
 
 export default function SearchScreen() {
   const router = useRouter();
-  const { currentTrack, playSong } = usePlayerStore();
-  const { likedIds, toggleLike } = useLibraryStore();
+  const currentTrackId = usePlayerStore((s) => s.currentTrack?.id);
+  const playSong = usePlayerStore((s) => s.playSong);
+  const likedIds = useLibraryStore((s) => s.likedIds);
+  const toggleLike = useLibraryStore((s) => s.toggleLike);
 
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
@@ -154,7 +156,7 @@ export default function SearchScreen() {
               <SongRow
                 key={song.id}
                 song={song}
-                isActive={currentTrack?.id === song.id}
+                isActive={currentTrackId === song.id}
                 onPress={() => playSong(song, songs)}
                 onMorePress={() => setSelectedSong(song)}
               />

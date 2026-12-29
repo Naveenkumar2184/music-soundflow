@@ -30,9 +30,9 @@ function getGreeting(): string {
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { playSong } = usePlayerStore();
-  const { refreshLibrary } = useLibraryStore();
-  const { user } = useAuthStore();
+  const playSong = usePlayerStore((s) => s.playSong);
+  const refreshLibrary = useLibraryStore((s) => s.refreshLibrary);
+  const user = useAuthStore((s) => s.user);
 
   const [songs, setSongs] = useState<Song[]>([]);
   const [artists, setArtists] = useState<Artist[]>([]);

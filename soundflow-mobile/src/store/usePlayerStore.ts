@@ -70,10 +70,17 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     }));
   },
 
-  setIsPlaying: (isPlaying) => set({ isPlaying }),
+  setIsPlaying: (isPlaying) =>
+    set((s) => (s.isPlaying === isPlaying ? s : { isPlaying })),
 
   setPlaybackProgress: (positionMillis, durationMillis, isBuffering = false) =>
-    set({ positionMillis, durationMillis, isBuffering }),
+    set((s) => {
+      const sameSec = Math.floor(positionMillis / 1000) === Math.floor(s.positionMillis / 1000);
+      if (sameSec && durationMillis === s.durationMillis && isBuffering === s.isBuffering) {
+        return s;
+      }
+      return { positionMillis, durationMillis, isBuffering };
+    }),
 
   setError: (error) => set({ error }),
 

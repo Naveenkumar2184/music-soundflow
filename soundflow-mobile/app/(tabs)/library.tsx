@@ -18,8 +18,12 @@ import { ScreenShell } from '@/components/ScreenShell';
 
 export default function LibraryScreen() {
   const router = useRouter();
-  const { likedSongs, recentlyPlayed, loading, refreshLibrary } = useLibraryStore();
-  const { currentTrack, playSong } = usePlayerStore();
+  const likedSongs = useLibraryStore((s) => s.likedSongs);
+  const recentlyPlayed = useLibraryStore((s) => s.recentlyPlayed);
+  const loading = useLibraryStore((s) => s.loading);
+  const refreshLibrary = useLibraryStore((s) => s.refreshLibrary);
+  const currentTrackId = usePlayerStore((s) => s.currentTrack?.id);
+  const playSong = usePlayerStore((s) => s.playSong);
 
   const load = useCallback(() => {
     void refreshLibrary();
@@ -60,7 +64,7 @@ export default function LibraryScreen() {
                 <SongRow
                   key={`${song.id}-${idx}`}
                   song={song}
-                  isActive={currentTrack?.id === song.id}
+                  isActive={currentTrackId === song.id}
                   onPress={() => {
                     playSong(song, recentlyPlayed);
                     router.push('/player');

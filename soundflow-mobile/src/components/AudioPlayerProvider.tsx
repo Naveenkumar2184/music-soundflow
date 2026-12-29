@@ -29,6 +29,7 @@ export function useAudioControls(): AudioControls {
 
 export function AudioPlayerProvider({ children }: { children: React.ReactNode }) {
   const playerRef = useRef<AudioPlayer | null>(null);
+  const listenerRef = useRef<{ remove: () => void } | null>(null);
 
   const currentTrack = usePlayerStore((s) => s.currentTrack);
   const playTrigger = usePlayerStore((s) => s.playTrigger);
@@ -45,6 +46,26 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const repeatModeRef = useRef(repeatMode);
   repeatModeRef.current = repeatMode;
 
+  const disposeCurrentPlayer = useCallback(() => {
+    try {
+      listenerRef.current?.remove();
+    } catch {
+      // ignore
+    }
+    listenerRef.current = null;
+    try {
+      playerRef.current?.pause();
+    } catch {
+      // ignore
+    }
+    try {
+      playerRef.current?.remove();
+    } catch {
+      // ignore
+    }
+    playerRef.current = null;
+  }, []);
+
   // Configure native background audio & interruption handling
   useEffect(() => {
     setIsAudioActiveAsync(true).catch(() => {});
@@ -59,24 +80,15 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     });
 
     return () => {
-      try {
-        playerRef.current?.remove();
-      } catch {
-        // ignore cleanup error
-      }
-      playerRef.current = null;
+      disposeCurrentPlayer();
     };
-  }, []);
+  }, [disposeCurrentPlayer]);
 
   const attachAndPlay = useCallback(
     (streamUrl: string) => {
-      try {
-        playerRef.current?.remove();
-      } catch {
-        // ignore
-      }
+      disposeCurrentPlayer();
 
-      const nextPlayer = createAudioPlayer({ uri: streamUrl }, 250);
+      const nextPlayer = createAudioPlayer({ uri: streamUrl }, 500);
       playerRef.current = nextPlayer;
       pendingPlayRef.current = true;
       handledFinishRef.current = false;
@@ -87,7 +99,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         // ignore
       }
 
-      nextPlayer.addListener('playbackStatusUpdate', (status: AudioStatus) => {
+      listenerRef.current = nextPlayer.addListener('playbackStatusUpdate', (status: AudioStatus) => {
+        if (playerRef.current !== nextPlayer) {
+          return;
+        }
         const isWeb = Platform.OS === 'web';
         const rawCurrent = Number.isFinite(status.currentTime) ? status.currentTime : 0;
         const rawDuration = Number.isFinite(status.duration) ? status.duration : 0;
@@ -127,7 +142,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         // will retry on isLoaded listener
       }
     },
-    [nextTrack, setIsPlaying, setPlaybackProgress]
+    [disposeCurrentPlayer, nextTrack, setIsPlaying, setPlaybackProgress]
   );
 
   // Load new track or restart when playTrigger increments
